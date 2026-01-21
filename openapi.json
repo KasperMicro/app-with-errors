@@ -1,0 +1,245 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Contoso Customer Support API",
+    "description": "API for managing customer support tickets",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Contoso Support Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "paths": {
+    "/tickets": {
+      "get": {
+        "summary": "Get all support tickets",
+        "description": "Retrieves a list of all support tickets in the system",
+        "operationId": "getTickets",
+        "tags": ["Tickets"],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved all tickets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tickets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticket"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new support ticket",
+        "description": "Creates a new support ticket with the provided information",
+        "operationId": "addTicket",
+        "tags": ["Tickets"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketRequest"
+              },
+              "example": {
+                "customer_name": "John Doe",
+                "subject": "Login issue",
+                "description": "Cannot log into my account after password reset",
+                "priority": "high"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Ticket created successfully"
+                    },
+                    "ticket": {
+                      "$ref": "#/components/schemas/Ticket"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - missing required fields or invalid data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tickets/{ticket_id}": {
+      "get": {
+        "summary": "Get a specific ticket",
+        "description": "Retrieves a single support ticket by its ID",
+        "operationId": "getTicket",
+        "tags": ["Tickets"],
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier of the ticket",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the ticket",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ticket": {
+                      "$ref": "#/components/schemas/Ticket"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the ticket",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "customer_name": {
+            "type": "string",
+            "description": "Name of the customer who submitted the ticket",
+            "example": "John Doe"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Brief subject line of the ticket",
+            "example": "Login issue"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description of the issue",
+            "example": "Cannot log into my account after password reset"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved", "closed"],
+            "description": "Current status of the ticket",
+            "example": "open"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "description": "Priority level of the ticket",
+            "example": "medium"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the ticket was created",
+            "example": "2026-01-12T10:30:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the ticket was last updated",
+            "example": "2026-01-12T10:30:00"
+          }
+        },
+        "required": ["id", "customer_name", "subject", "description", "status", "priority", "created_at", "updated_at"]
+      },
+      "CreateTicketRequest": {
+        "type": "object",
+        "properties": {
+          "customer_name": {
+            "type": "string",
+            "description": "Name of the customer submitting the ticket",
+            "example": "John Doe"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Brief subject line of the ticket",
+            "example": "Login issue"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description of the issue",
+            "example": "Cannot log into my account after password reset"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "description": "Priority level of the ticket (defaults to medium)",
+            "example": "high"
+          }
+        },
+        "required": ["customer_name", "subject", "description"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Error message describing what went wrong",
+            "example": "Missing required fields: customer_name, subject"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Tickets",
+      "description": "Operations for managing support tickets"
+    }
+  ]
+}
